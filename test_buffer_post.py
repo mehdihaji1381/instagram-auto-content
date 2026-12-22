@@ -87,7 +87,9 @@ def main():
     for org in organizations:
 
         channels = gql("""
-            query GetChannels($organizationId: String!) {
+            
+query GetChannels($organizationId: OrganizationId!) {
+
                 channels(input: {
                     organizationId: $organizationId
                 }) {
