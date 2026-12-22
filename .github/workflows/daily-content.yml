@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "Frued AI"
           git config user.email "actions@users.noreply.github.com"
-          git add memory/ prompt_memory.md
+          git add memory/ prompt_memory.md output/
           git diff --cached --quiet || git commit -m "Update AI learning memory"
           git push
 
