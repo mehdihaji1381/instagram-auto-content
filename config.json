@@ -1,11 +1,21 @@
 {
-  "business_name": "نام کسب‌وکار شما",
-  "business_type": "نوع محصول یا خدمات",
-  "instagram_username": "آیدی اینستاگرام",
+  "business_name": "Frued",
+  "business_type": "فروشگاه تخصصی نت و تبلچر گیتار راک و متال",
+  "instagram_username": "آیدی_پیج",
+  "website": "https://frued.ir",
   "language": "fa",
   "daily_content": {
     "posts": 1,
     "stories": 3,
     "reels": 1
-  }
+  },
+  "content_topics": [
+    "آموزش گیتار الکتریک",
+    "معرفی نت و تبلچر",
+    "نت رایگان",
+    "گروه های راک و متال",
+    "آموزش Guitar Pro",
+    "معرفی محصولات فروشگاه",
+    "چالش نوازندگی"
+  ]
 }
