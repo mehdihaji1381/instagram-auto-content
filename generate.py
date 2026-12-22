@@ -57,7 +57,7 @@ def main():
     client = genai.Client(
         api_key=api_key,
         http_options=types.HttpOptions(
-            timeout=180000,
+            timeout=3000000,
             retry_options=types.HttpRetryOptions(
                 attempts=5,
                 initial_delay=2,
