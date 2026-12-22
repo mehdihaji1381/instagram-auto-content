@@ -1,2 +1,16 @@
-# instagram-auto-content
-Automated Instagram Content System
+# Frued Instagram Auto Content
+
+روزانه ۳ استوری، ۱ پست اسلایدی و ۱ ریلز (متنی، بدون صدا) ساخته و در Buffer زمان‌بندی می‌شود.
+
+## نصب
+1. همه‌ی فایل‌ها (از جمله پوشه‌های `.github` و `fonts`) را در ریشه‌ی مخزن آپلود کن.
+2. Secrets لازم: `GEMINI_API_KEY` و `BUFFER_ACCESS_TOKEN` (کلید Buffer با دسترسی آپلود فایل، `assets:write`).
+3. Actions → Frued Daily Instagram → Run workflow. این اجرا **واقعاً منتشر می‌کند**.
+
+## تنظیمات
+ساعت‌ها و منطقه‌ی زمانی در `config.json` هستند. سؤال‌های مخاطبان را در `memory/feedback.md` بنویس.
+
+## محدودیت‌ها
+- لینک، استیکر، نظرسنجی و موزیک در انتشار خودکار استوری ممکن نیست.
+- کامنت‌ها و فروش سایت خوانده نمی‌شوند. یادگیری فقط از آماری است که Buffer می‌دهد.
+- اگر اجرا شکست بخورد GitHub ایمیل می‌زند. اگر خطا هنگام ساخت پست بود، قبل از اجرای دوباره صف Buffer را نگاه کن.

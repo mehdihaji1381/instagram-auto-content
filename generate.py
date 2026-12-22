@@ -1,257 +1,195 @@
-
-import os
+"""Daily: learn from metrics -> 1 Gemini request -> render -> schedule 5 items in Buffer."""
 import json
-import re
+import os
+import random
+import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-from google import genai
-from google.genai import types
+import buffer_api
+import media
 
-ROOT = Path(".")
-MEMORY = ROOT / "memory"
-OUTPUT = ROOT / "output"
+ROOT = Path(__file__).parent
+CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+STATE = ROOT / "memory" / "state.json"
+OUT = ROOT / "output"
+DRY = os.getenv("DRY_RUN") == "1"
+WEIGHTS = {"saved": 4, "saves": 4, "shares": 4, "comments": 3, "clicks": 3,
+           "reactions": 1, "reach": 0.02, "views": 0.01}
 
-MEMORY.mkdir(exist_ok=True)
-OUTPUT.mkdir(exist_ok=True)
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+def load(path, default):
+    # a corrupt state file must stop the run, otherwise posts could be duplicated
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
-CONFIG = json.loads(
-    (ROOT / "config.json").read_text(encoding="utf-8")
-)
 
-def read_file(path, default=""):
-    p = Path(path)
-    return p.read_text(encoding="utf-8") if p.exists() else default
+def save(path, data):
+    path.parent.mkdir(exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
 
-def save_file(path, content):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(content, encoding="utf-8")
 
-def load_json(path, default):
-    try:
-        return json.loads(read_file(path))
-    except Exception:
-        return default
+def learn(state, sent):
+    scores = {p["id"]: sum(WEIGHTS.get(m["type"], 0) * (m["value"] or 0) for m in p["metrics"] or [])
+              for p in sent}
+    for day in state["days"].values():
+        for item in day["items"].values():
+            if scores.get(item["id"]):
+                item["score"] = round(scores[item["id"]], 2)
 
-def ask_gemini(client, prompt, temperature=0.7):
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=temperature,
-            max_output_tokens=6000
-        )
-    )
-    if not response.text:
-        raise RuntimeError("Gemini returned an empty response")
-    return response.text
+
+def topic_stats(state):
+    """Average score per topic, compared only inside the same format."""
+    items = [(d["topic"], k.split("_")[0], v["score"]) for d in state["days"].values()
+             for k, v in d["items"].items() if "score" in v]
+    mean = {f: sum(s for _, g, s in items if g == f) / sum(g == f for _, g, _ in items)
+            for _, f, _ in items}
+    ratios = {}
+    for topic, f, s in items:
+        ratios.setdefault(topic, []).append(s / mean[f] if mean[f] else 1)
+    return {t: (round(sum(r) / len(r), 2), len(r)) for t, r in ratios.items()}
+
+
+def pick_topic(state, today):
+    topics = CONFIG["content_topics"]
+    recent = [state["days"][d]["topic"] for d in sorted(state["days"]) if d != today][-2:]
+    pool = [t for t in topics if t not in recent] or topics
+    stats = topic_stats(state)
+    # weak topics get less, never zero; unmeasured topics stay neutral
+    weights = [min(2.5, max(0.3, stats[t][0])) if stats.get(t, (0, 0))[1] >= 3 else 1 for t in pool]
+    return random.choices(pool, weights)[0]
+
+
+def ask_gemini(topic, state):
+    from google import genai
+    from google.genai import types
+
+    memory = ROOT / "memory"
+    read = lambda p: p.read_text(encoding="utf-8")[-4000:] if p.exists() else ""
+    history = [state["days"][d]["title"] for d in sorted(state["days"])][-60:]
+    prompt = f"""{read(ROOT / 'prompt_memory.md')}
+Business: {json.dumps(CONFIG, ensure_ascii=False)}
+Today's topic pillar: {topic}
+Already used titles (never repeat): {json.dumps(history, ensure_ascii=False)}
+Measured topic performance (1.0 = average, sample size): {json.dumps(topic_stats(state), ensure_ascii=False)}
+Lessons: {read(memory / 'lessons_learned.md')}
+Real audience questions and owner notes (answer them when relevant): {read(memory / 'feedback.md')}
+
+Write today's Persian content. Draft it, critique it silently, return only the improved version.
+It is published without human review: only well-established guitar facts, no invented
+products, prices, discounts, statistics or site features, no lyrics or song tabs.
+Slide text is short (title up to 8 words, body up to 30 words), no emoji on slides.
+Return JSON exactly:
+{{"title": "...",
+ "post": {{"caption": "... with CTA and max 5 hashtags", "slides": [{{"title": "", "body": ""}}]}},
+ "stories": [{{"title": "", "body": ""}}],
+ "reel": {{"caption": "...", "slides": [{{"title": "", "body": ""}}]}},
+ "lesson": "one short lesson for next time"}}
+post.slides: 4 items. stories: exactly 3 (hook, value, CTA). reel.slides: 4 items, first is a strong hook.
+Stories cannot have link stickers or polls: never tell the viewer to tap a sticker."""
+
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                          http_options=types.HttpOptions(timeout=180_000))
+    models = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-flash-latest"]
+    error = None
+    for attempt, model in enumerate([models[0], models[0], models[1]]):
+        try:
+            r = client.models.generate_content(
+                model=model, contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.7, response_mime_type="application/json"))
+            return validate(json.loads(r.text))
+        except Exception as exc:
+            error = exc
+            print(f"Gemini attempt {attempt + 1} failed: {exc}")
+            time.sleep(60)
+    raise RuntimeError(f"Gemini failed: {error}")
+
+
+def validate(c):
+    slides = c["post"]["slides"] + c["stories"] + c["reel"]["slides"]
+    if len(c["stories"]) != 3 or not 2 <= len(c["post"]["slides"]) <= 10 or not c["reel"]["slides"]:
+        raise ValueError("wrong number of slides")
+    if not all(s["title"] and "body" in s for s in slides) or not c["title"]:
+        raise ValueError("empty slide")
+    c["post"]["caption"] = c["post"]["caption"][:2200]
+    c["reel"]["caption"] = c["reel"]["caption"][:2200]
+    return c
+
+
+def render(content, day):
+    folder = OUT / day
+    folder.mkdir(parents=True, exist_ok=True)
+    make = lambda name, s, size: media.card(folder / f"{name}.jpg", s["title"], s["body"], size)
+    files = {f"story_{i}": [make(f"story_{i}", s, (1080, 1920))] for i, s in enumerate(content["stories"], 1)}
+    files["post"] = [make(f"post_{i}", s, (1080, 1350)) for i, s in enumerate(content["post"]["slides"])]
+    frames = [make(f"reel_{i}", s, (1080, 1920)) for i, s in enumerate(content["reel"]["slides"])]
+    files["reel"] = [media.reel(frames, folder / "reel.mp4")]
+    return files
+
+
+def due_time(day, slot, order):
+    hour, minute = map(int, CONFIG["schedule"][slot].split(":"))
+    local = datetime.fromisoformat(day).replace(hour=hour, minute=minute,
+                                                tzinfo=ZoneInfo(CONFIG["timezone"]))
+    earliest = datetime.now(timezone.utc) + timedelta(minutes=10 + 15 * order)
+    return max(local.astimezone(timezone.utc), earliest).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
 
 def main():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is missing")
+    today = datetime.now(ZoneInfo(CONFIG["timezone"])).date().isoformat()
+    state = load(STATE, {"days": {}})
+    day = state["days"].get(today)
+    if day and len(day["items"]) == 5:
+        print("Today is already scheduled.")
+        return
 
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(
-            timeout=3000000,
-            retry_options=types.HttpRetryOptions(
-                attempts=5,
-                initial_delay=2,
-                max_delay=30,
-                exp_base=2,
-                http_status_codes=[408, 429, 500, 502, 503, 504]
-            )
-        )
-    )
+    if not DRY:
+        org, channel = buffer_api.instagram_channel()
+        try:  # analytics must never block publishing
+            learn(state, buffer_api.posts(org, channel, "sent"))
+        except Exception as exc:
+            print("Metrics unavailable:", exc)
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cache = OUT / f"content-{today}.json"
+    topic = day["topic"] if day else pick_topic(state, today)
+    content = load(cache, None) or ask_gemini(topic, state)
+    save(cache, content)
+    files = render(content, today)
+    if DRY:
+        print("Dry run complete:", OUT / today)
+        return
 
-    history_path = MEMORY / "content_history.json"
-    lessons_path = MEMORY / "lessons_learned.md"
-    strategy_path = ROOT / "prompt_memory.md"
+    if not day:
+        day = state["days"][today] = {"topic": topic, "title": content["title"], "items": {}}
+        lessons = ROOT / "memory" / "lessons_learned.md"
+        with lessons.open("a", encoding="utf-8") as f:
+            f.write(f"\n- {today}: {content.get('lesson', '')}")
 
-    history = load_json(history_path, {
-        "published_or_generated_topics": [],
-        "recent_hooks": [],
-        "last_run": None
-    })
+    todo = [s for s in ("story_1", "post", "story_2", "story_3", "reel") if s not in day["items"]]
+    if len(buffer_api.posts(org, channel, "scheduled")) + len(todo) > 10:
+        raise RuntimeError("Buffer queue would exceed 10 posts; check Buffer for stuck items")
 
-    strategy = read_file(strategy_path)
-    lessons = read_file(lessons_path)
+    errors = []
+    for order, slot in enumerate(todo):
+        try:
+            kind = slot.split("_")[0]
+            key = "video" if kind == "reel" else "image"
+            assets = [{key: {"id": buffer_api.upload(org, f)}} for f in files[slot]]
+            text = content[kind]["caption"] if kind != "story" else content["stories"][int(slot[-1]) - 1]["title"]
+            post_id = buffer_api.create_post(channel, text, assets, kind, due_time(today, slot, order))
+            day["items"][slot] = {"id": post_id}
+            save(STATE, state)  # saved after every item: never publish twice
+            print("Scheduled", slot)
+        except Exception as exc:
+            errors.append(f"{slot}: {exc}")
+    save(STATE, state)
+    if errors:
+        sys.exit("FAILED:\n" + "\n".join(errors))
 
-    config_text = json.dumps(
-        CONFIG, ensure_ascii=False, indent=2
-    )
-
-    history_text = json.dumps(
-        history, ensure_ascii=False, indent=2
-    )
-
-    # STEP 1: STRATEGY AND CONTENT GENERATION
-
-    planner_prompt = f"""
-{strategy}
-
-Additional lessons from previous runs:
-{lessons}
-
-Business configuration:
-{config_text}
-
-Previous content history:
-{history_text}
-
-Today: {today}
-
-Act as a senior Instagram marketing strategist.
-
-First analyze the previous content and choose a fresh,
-non-repetitive content strategy for today.
-
-Then create a complete Persian Instagram content package:
-
-1. One educational or commercial Instagram post:
-   - Hook
-   - Main text
-   - Caption
-   - CTA
-   - Hashtags
-   - Visual design direction
-
-2. Three connected Instagram stories:
-   - Story 1: Attention
-   - Story 2: Value or product discovery
-   - Story 3: CTA
-
-3. One Instagram Reel:
-   - Hook in first 3 seconds
-   - Scene-by-scene storyboard
-   - Voice-over
-   - On-screen text
-   - Caption
-   - CTA
-
-4. Explain why these topics were selected.
-
-Important:
-- Write in natural Persian.
-- Do not invent products or prices.
-- Do not repeat recent topics.
-- Do not reproduce copyrighted lyrics or complete tablatures.
-- Make the content relevant to Frued and guitar players.
-- Avoid generic marketing language.
-
-Return the complete draft in Persian.
-"""
-
-    draft = ask_gemini(client, planner_prompt)
-
-    save_file(
-        OUTPUT / f"draft-{today}.md",
-        draft
-    )
-
-    # STEP 2: CRITIC AND SELF IMPROVEMENT
-
-    critic_prompt = f"""
-You are now an independent senior content editor.
-
-Review the following content created for Frued.
-
-Evaluate:
-- Audience relevance
-- Originality
-- Hook strength
-- Educational value
-- Commercial potential
-- Persian writing quality
-- CTA quality
-- Repetition
-- Factual accuracy
-
-Give the draft a score from 1 to 10 in each category.
-
-Then rewrite and improve the complete content package.
-
-At the end, include a section exactly named:
-
-LESSONS_FOR_NEXT_RUN
-
-In that section write 3 to 5 short, actionable lessons
-that can improve future content.
-
-Do not claim that actual Instagram performance was measured.
-You only have access to the supplied content history.
-
-DRAFT:
-{draft}
-"""
-
-    reviewed = ask_gemini(
-        client,
-        critic_prompt,
-        temperature=0.4
-    )
-
-    save_file(
-        OUTPUT / f"content-{today}.md",
-        reviewed
-    )
-
-    # STEP 3: EXTRACT AND SAVE LEARNINGS
-
-    match = re.search(
-        r"LESSONS_FOR_NEXT_RUN\s*:?\s*(.*)",
-        reviewed,
-        flags=re.IGNORECASE | re.DOTALL
-    )
-
-    if match:
-        new_lessons = match.group(1).strip()
-        if new_lessons:
-            old_lessons = lessons.strip()
-            combined = (
-                old_lessons
-                + "\n\n## Lessons from "
-                + today
-                + "\n"
-                + new_lessons
-            )
-            save_file(
-                lessons_path,
-                combined[-20000:]
-            )
-
-    # STEP 4: UPDATE CONTENT HISTORY
-
-    history.setdefault("published_or_generated_topics", [])
-    history.setdefault("recent_hooks", [])
-
-    history["published_or_generated_topics"].append({
-        "date": today,
-        "summary": draft[:1200]
-    })
-
-    history["published_or_generated_topics"] = (
-        history["published_or_generated_topics"][-60:]
-    )
-
-    history["last_run"] = today
-
-    save_file(
-        history_path,
-        json.dumps(history, ensure_ascii=False, indent=2)
-    )
-
-    print("Daily content generated.")
-    print("Self-review completed.")
-    print("Learning memory updated.")
-
-    client.close()
 
 if __name__ == "__main__":
     main()
