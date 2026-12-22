@@ -1,31 +1,54 @@
-name: Daily Instagram Content
+
+name: Frued AI Self Improving Content
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 5 * * *"
 
+permissions:
+  contents: write
+
+concurrency:
+  group: frued-daily-content
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - name: Get project files
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Generate content
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate and improve content
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.8-flash
         run: python generate.py
 
-      - name: Save generated content
+      - name: Save learning memory
+        run: |
+          git config user.name "Frued AI"
+          git config user.email "actions@users.noreply.github.com"
+          git add memory/ prompt_memory.md
+          git diff --cached --quiet || git commit -m "Update AI learning memory"
+          git push
+
+      - name: Upload content
         uses: actions/upload-artifact@v4
         with:
-          name: instagram-content
+          name: frued-daily-content
           path: output/
           retention-days: 7
