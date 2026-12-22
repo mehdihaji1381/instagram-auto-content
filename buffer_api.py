@@ -45,7 +45,7 @@ def instagram_channel():
 def posts(org, channel, status):
     q = """query($i: PostsInput!){ posts(first: 100, input: $i){ edges { node {
         id FIELDS } } } }"""
-    q = q.replace("FIELDS", "metrics { type value }" if status == "sent" else "")
+    q = q.replace("FIELDS", "text dueAt metrics { type value }" if status == "sent" else "")
     i = {"organizationId": org, "filter": {"status": [status], "channelIds": [channel]},
          "sort": {"field": "dueAt", "direction": "desc"}}
     return [e["node"] for e in gql(q, {"i": i})["posts"]["edges"]]

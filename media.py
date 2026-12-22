@@ -24,7 +24,7 @@ def wrap(draw, text, font, width):
     return lines + [line]
 
 
-def card(path, title, body, size):
+def card(path, title, body, size, page=None):
     if not features.check("raqm"):
         raise RuntimeError("Pillow has no raqm support (install libfribidi0)")
     w, h = size
@@ -48,21 +48,27 @@ def card(path, title, body, size):
             d.text((w / 2 + 50, y), line, font=font, fill=color, anchor="ma", direction="rtl", language="fa")
             y += step
         y += 60
+    d.rectangle([w / 2 - 60, 110, w / 2 + 60, 122], fill=(255, 176, 46))
+    if page:
+        number, count = page
+        hint = f"{number}/{count}" + ("  |  ورق بزن" if number < count else "")
+        d.text((w / 2, h - 100), hint, font=ImageFont.truetype(FONT, 34), fill=(255, 176, 46),
+               anchor="ma", direction="rtl", language="fa")
     d.text((w / 2, h - 170), "frued.ir", font=ImageFont.truetype(FONT, 40), fill=(170, 170, 170), anchor="ma")
     img.save(path, "JPEG", quality=92)
     return Path(path)
 
 
-def reel(frames, out, seconds=4):
+def video(frames, durations, track, out):
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
-    for f in frames:
-        cmd += ["-loop", "1", "-t", str(seconds), "-i", str(f)]
+    for f, seconds in zip(frames, durations):
+        cmd += ["-loop", "1", "-framerate", "30", "-t", str(seconds), "-i", str(f)]
     n = len(frames)
-    cmd += ["-f", "lavfi", "-t", str(seconds * n), "-i", "anullsrc=r=44100:cl=stereo"]
-    chain = "".join(
-        f"[{i}:v]fps=30,fade=in:0:8,format=yuv420p,setsar=1[v{i}];" for i in range(n))
+    cmd += ["-i", str(track)]
+    chain = "".join(f"[{i}:v]fade=in:0:8,format=yuv420p,setsar=1[v{i}];" for i in range(n))
     chain += "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[v]"
     cmd += ["-filter_complex", chain, "-map", "[v]", "-map", f"{n}:a", "-c:v", "libx264",
-            "-crf", "23", "-c:a", "aac", "-shortest", "-movflags", "+faststart", str(out)]
+            "-crf", "23", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-ar", "44100",
+            "-shortest", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True, timeout=600)
     return Path(out)
