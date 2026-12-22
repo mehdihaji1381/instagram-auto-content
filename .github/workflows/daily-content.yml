@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: "17 4 * * *"
     - cron: "47 6 * * *"   # backup: does nothing if today is done
+    - cron: "17 11 * * *"   # second backup
 
 permissions:
   contents: write
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

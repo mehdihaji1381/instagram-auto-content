@@ -93,9 +93,9 @@ Stories cannot have link stickers or polls: never tell the viewer to tap a stick
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
                           http_options=types.HttpOptions(timeout=180_000))
-    models = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-flash-latest"]
+    models = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
     error = None
-    for attempt, model in enumerate([models[0], models[0], models[1]]):
+    for attempt, model in enumerate(models + models[1:]):
         try:
             r = client.models.generate_content(
                 model=model, contents=prompt,
