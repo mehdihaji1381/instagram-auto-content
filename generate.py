@@ -44,7 +44,7 @@ request = urllib.request.Request(
     method="POST"
 )
 
-with urllib.request.urlopen(request, timeout=120) as response:
+with urllib.request.urlopen(request, timeout=300) as response:
     result = json.loads(response.read().decode("utf-8"))
 
 text = result["candidates"][0]["content"]["parts"][0]["text"]
