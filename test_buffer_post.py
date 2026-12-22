@@ -1,10 +1,8 @@
+
 import base64
-import html
 import json
 import os
-import re
 import sys
-from html.parser import HTMLParser
 from pathlib import Path
 
 import requests
@@ -13,8 +11,11 @@ BUFFER_TOKEN = os.environ["BUFFER_ACCESS_TOKEN"]
 BUFFER_API = "https://api.buffer.com"
 BUFFER_UPLOAD = "https://uploads.buffer.com/uploads"
 
-# Free-to-use Pexels photo page; the image itself is resolved from its og:image tag.
-PHOTO_PAGE = "https://www.pexels.com/photo/black-electric-guitar-with-amplifier-in-studio-36288923/"
+# Direct image URL - no webpage scraping
+IMAGE_URL = (
+    "https://images.unsplash.com/photo-1721159625645-917ff3aa7525"
+    "?auto=format&fit=crop&fm=jpg&crop=entropy&w=1080&h=1350&q=85"
+)
 
 CAPTION = """صدای راک از جزئیات ساخته می‌شه؛ از انتخاب صدای آمپ تا کنترل نویز و میوتینگ. 🎸
 
@@ -22,21 +23,7 @@ CAPTION = """صدای راک از جزئیات ساخته می‌شه؛ از ا�
 
 برای نت و تبلچر گیتار راک و متال، سری به https://frued.ir بزن.
 
-عکس: William Finn / Pexels"""
-
-class MetaImageParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.image = None
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() != "meta":
-            return
-        values = dict(attrs)
-        if values.get("property", "").lower() == "og:image":
-            self.image = values.get("content")
-        elif values.get("name", "").lower() == "twitter:image" and not self.image:
-            self.image = values.get("content")
+عکس: Nikolas Mitsiggas / Unsplash"""
 
 
 def gql(query, variables=None):
@@ -46,81 +33,113 @@ def gql(query, variables=None):
             "Authorization": f"Bearer {BUFFER_TOKEN}",
             "Content-Type": "application/json",
         },
-        json={"query": query, "variables": variables or {}},
+        json={
+            "query": query,
+            "variables": variables or {}
+        },
         timeout=45,
     )
+
     response.raise_for_status()
     payload = response.json()
+
     if payload.get("errors"):
-        raise RuntimeError(json.dumps(payload["errors"], ensure_ascii=False))
+        raise RuntimeError(
+            json.dumps(payload["errors"], ensure_ascii=False)
+        )
+
     return payload["data"]
 
 
 def main():
-    # 1) Resolve a direct image URL from the Pexels photo page.
-    page = requests.get(
-        PHOTO_PAGE,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; FruedContentBot/1.0)"},
-        timeout=45,
+
+    # 1. Download guitar image directly
+    photo = requests.get(
+        IMAGE_URL,
+        headers={"User-Agent": "Mozilla/5.0"},
+        timeout=60,
     )
-    page.raise_for_status()
-    parser = MetaImageParser()
-    parser.feed(page.text)
-    image_url = parser.image
-    if not image_url or not image_url.startswith("https://"):
-        raise RuntimeError("Could not find a direct image URL on the Pexels photo page.")
 
-    photo = requests.get(image_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=60)
     photo.raise_for_status()
-    content_type = photo.headers.get("Content-Type", "").lower()
-    if not content_type.startswith("image/"):
-        raise RuntimeError(f"Pexels returned a non-image file: {content_type}")
 
-    extension = ".png" if "png" in content_type else ".jpg"
-    filename = f"frued-test-guitar{extension}"
-    image_path = Path(filename)
+    if not photo.headers.get("Content-Type", "").lower().startswith("image/"):
+        raise RuntimeError("Image URL did not return an image.")
+
+    image_path = Path("frued-test-guitar.jpg")
     image_path.write_bytes(photo.content)
 
-    # 2) Find the Instagram channel in the Buffer account.
-    account = gql("""
-      query {
-        account {
-          organizations {
-            id
-            name
-          }
+    print("Image downloaded successfully.")
+
+    # 2. Find Instagram channel in Buffer
+    organizations = gql("""
+        query GetOrganizations {
+            account {
+                organizations {
+                    id
+                    name
+                }
+            }
         }
-      }
-    """)
+    """)["account"]["organizations"]
+
     matches = []
-    for org in account["account"]["organizations"]:
-        channels = gql(f"""
-          query {{
-            channels(input: {{ organizationId: "{org['id']}" }}) {{
-              id
-              name
-              service
-            }}
-          }}
-        """)["channels"]
+
+    for org in organizations:
+
+        channels = gql("""
+            query GetChannels($organizationId: String!) {
+                channels(input: {
+                    organizationId: $organizationId
+                }) {
+                    id
+                    name
+                    service
+                    type
+                }
+            }
+        """, {
+            "organizationId": org["id"]
+        })["channels"]
+
         for channel in channels:
+
             if (channel.get("service") or "").lower() == "instagram":
                 matches.append((org, channel))
 
-    if len(matches) == 0:
-        raise RuntimeError("No Instagram channel was found in this Buffer account.")
+    if not matches:
+        raise RuntimeError("No Instagram channel found in Buffer.")
+
     if len(matches) > 1:
-        names = [f"{org['name']} / {channel['name']}" for org, channel in matches]
+        names = [
+            f"{o['name']} / {c['name']}"
+            for o, c in matches
+        ]
+
         raise RuntimeError(
-            "More than one Instagram channel was found. To avoid posting to the wrong page, "
-            "please select one first: " + " | ".join(names)
+            "Multiple Instagram channels found: " + " | ".join(names)
         )
 
     org, channel = matches[0]
 
-    # 3) Upload the image to Buffer (one-request tus upload, suitable for this small image).
-    encoded_filename = base64.b64encode(filename.encode()).decode()
-    encoded_org = base64.b64encode(org["id"].encode()).decode()
+    channel_type = (channel.get("type") or "").lower()
+
+    scheduling_type = (
+        "notification"
+        if channel_type == "profile"
+        else "automatic"
+    )
+
+    print("Instagram channel found:", channel["name"])
+
+    # 3. Upload image to Buffer
+    filename = base64.b64encode(
+        image_path.name.encode()
+    ).decode()
+
+    organization_id = base64.b64encode(
+        org["id"].encode()
+    ).decode()
+
     upload = requests.post(
         BUFFER_UPLOAD,
         headers={
@@ -128,40 +147,62 @@ def main():
             "Tus-Resumable": "1.0.0",
             "Content-Type": "application/offset+octet-stream",
             "Upload-Length": str(image_path.stat().st_size),
-            "Upload-Metadata": f"filename {encoded_filename},organizationId {encoded_org}",
+            "Upload-Metadata": (
+                f"filename {filename},"
+                f"organizationId {organization_id}"
+            ),
         },
         data=image_path.read_bytes(),
         timeout=90,
     )
-    if upload.status_code not in (200, 201):
-        raise RuntimeError(
-            f"Buffer image upload failed ({upload.status_code}): {upload.text[:1000]}. "
-            "The API key may need the assets:write permission."
-        )
-    asset = upload.json()
-    if asset.get("status") not in (None, "ready"):
-        raise RuntimeError(f"Buffer image is not ready: {json.dumps(asset, ensure_ascii=False)}")
 
-    # 4) Publish exactly one image post immediately to the discovered Instagram channel.
+    if upload.status_code != 201:
+        raise RuntimeError(
+            f"Buffer upload failed ({upload.status_code}): "
+            f"{upload.text[:1200]}"
+        )
+
+    asset = upload.json()
+
+    if asset.get("status") != "ready":
+        raise RuntimeError(
+            "Buffer image is not ready: "
+            + json.dumps(asset, ensure_ascii=False)
+        )
+
+    print("Image uploaded to Buffer.")
+
+    # 4. Create exactly one Instagram feed post
     mutation = """
-      mutation CreateFruedTestPost($input: CreatePostInput!) {
-        createPost(input: $input) {
-          ... on PostActionSuccess {
-            post { id text status }
-          }
-          ... on MutationError {
-            message
-          }
+        mutation CreateFruedTestPost($input: CreatePostInput!) {
+            createPost(input: $input) {
+                ... on PostActionSuccess {
+                    post {
+                        id
+                        text
+                        status
+                    }
+                }
+                ... on MutationError {
+                    message
+                }
+            }
         }
-      }
     """
+
     result = gql(mutation, {
         "input": {
             "text": CAPTION,
             "channelId": channel["id"],
-            "schedulingType": "automatic",
+            "schedulingType": scheduling_type,
             "mode": "shareNow",
-            "assets": [{"image": {"id": asset["id"]}}],
+            "assets": [
+                {
+                    "image": {
+                        "id": asset["id"]
+                    }
+                }
+            ],
             "metadata": {
                 "instagram": {
                     "type": "post",
@@ -172,21 +213,31 @@ def main():
     })["createPost"]
 
     if result.get("message"):
-        raise RuntimeError(f"Buffer could not create the Instagram post: {result['message']}")
+        raise RuntimeError(result["message"])
+
     post = result.get("post")
+
     if not post:
-        raise RuntimeError(f"Unexpected Buffer response: {json.dumps(result, ensure_ascii=False)}")
+        raise RuntimeError(
+            "Unexpected Buffer response: "
+            + json.dumps(result, ensure_ascii=False)
+        )
 
     print("POST_REQUEST_ACCEPTED")
-    print(f"Instagram channel: {channel['name']}")
-    print(f"Buffer post ID: {post['id']}")
-    print(f"Returned status: {post.get('status', 'not provided')}")
-    print("The post was submitted for immediate publishing. Check Buffer/Instagram for final delivery status.")
+    print("Instagram:", channel["name"])
+    print("Buffer post ID:", post["id"])
+    print("Status:", post.get("status"))
+
+    print(
+        "Check Buffer and Instagram for final publishing status."
+    )
 
 
 if __name__ == "__main__":
+
     try:
         main()
+
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        print("ERROR:", exc, file=sys.stderr)
         sys.exit(1)
