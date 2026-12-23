@@ -4,7 +4,7 @@
 
 ## نصب
 1. همه‌ی فایل‌ها (از جمله پوشه‌های `.github` و `fonts`) را در ریشه‌ی مخزن آپلود کن.
-2. Secrets لازم: `GEMINI_API_KEY` و `BUFFER_ACCESS_TOKEN` (کلید Buffer با دسترسی آپلود فایل، `assets:write`).
+2. Secrets لازم: `GEMINI_API_KEY` و `BUFFER_ACCESS_TOKEN` (کلید Buffer با دسترسی آپلود فایل، `assets:write`)، و برای تصویر هوش مصنوعی `CF_ACCOUNT_ID` و `CF_API_TOKEN` (Cloudflare → Workers AI → Use REST API). بدون این دو، همان پس‌زمینه‌ی ساده استفاده می‌شود.
 3. Actions → Frued Daily Instagram → Run workflow. این اجرا **واقعاً منتشر می‌کند**.
 
 ## تنظیمات

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import art
 import audio
 import buffer_api
 import insights
@@ -81,15 +82,37 @@ Measured topic performance (1.0 = average, sample size): {json.dumps(topic_stats
 Lessons: {read(memory / 'lessons_learned.md')}
 Real audience questions and owner notes (answer them when relevant): {read(memory / 'feedback.md')}
 
+Language: very simple everyday spoken Persian, as if explaining to a friend who started guitar
+last month. Short sentences, one idea each. Explain every technical term in plain words the first
+time (for example: تمپو یعنی سرعت آهنگ). Friendly tone, never formal or bookish.
+
+Images: every slide and story also needs "image_prompt" in ENGLISH, 35 to 60 words.
+A viewer must understand the slide's idea from the picture alone, before reading the text.
+Write it in this order: (1) who, doing what exact action, (2) the one object that shows the
+idea, (3) place, (4) camera shot and angle, (5) light and mood.
+- Show real, physical things a guitarist knows: electric guitar, amp, pick, metronome, headphones,
+  practice room, laptop (screen turned away), notebook, stage. Never abstract shapes, symbols,
+  diagrams, collages or metaphors.
+- Turn abstract ideas into actions. Slow down: a relaxed player beside a wooden metronome.
+  Common mistake: a frustrated player stopping, hand on forehead. Progress: a smiling, confident player.
+- Same guitarist (young Iranian, black t-shirt) and same room in all slides of one post or reel,
+  but change the shot: wide, medium, over the shoulder, object close-up.
+- Medium or wide shots by default; hands small in frame. Head and main object in the upper half.
+- Never ask for text, tabs, sheet music, app screens, logos or famous people.
+Good: "A young Iranian guitarist in a black t-shirt sits relaxed on a stool, playing a red electric
+guitar slowly, a wooden metronome large beside him, small bedroom studio with an amplifier,
+medium shot at eye level, warm desk lamp light, calm focused mood"
+Bad: "guitar practice concept, speed and timing"
+
 Write today's Persian content. Draft it, critique it silently, return only the improved version.
 It is published without human review: only well-established guitar facts, no invented
 products, prices, discounts, statistics or site features, no lyrics or song tabs.
 Slide text is short (title up to 8 words, body up to 30 words), no emoji on slides.
 Return JSON exactly:
 {{"title": "...",
- "post": {{"caption": "... with CTA and max 5 hashtags", "slides": [{{"title": "", "body": ""}}]}},
- "stories": [{{"title": "", "body": ""}}],
- "reel": {{"caption": "...", "slides": [{{"title": "", "body": "", "voice": ""}}]}},
+ "post": {{"caption": "... with CTA and max 5 hashtags", "slides": [{{"title": "", "body": "", "image_prompt": ""}}]}},
+ "stories": [{{"title": "", "body": "", "image_prompt": ""}}],
+ "reel": {{"caption": "...", "slides": [{{"title": "", "body": "", "voice": "", "image_prompt": ""}}]}},
  "lesson": "one short lesson for next time"}}
 post.slides: 5 to 6 items (cover first, one CTA last). stories: exactly 3 (hook, value, CTA). reel.slides: 4 items, first is a strong hook.
 reel voice: one natural spoken Persian sentence (max 18 words) per slide; write English terms in Persian letters.
@@ -130,7 +153,8 @@ def render(content, day):
     folder.mkdir(parents=True, exist_ok=True)
 
     def make(name, s, size, page=None):
-        return media.card(folder / f"{name}.jpg", s["title"], s["body"], size, page)
+        bg = art.background(s.get("image_prompt"), folder / f"{name}_bg.jpg", CONFIG["image_style"])
+        return media.card(folder / f"{name}.jpg", s["title"], s["body"], size, page, bg)
 
     def video(name, frames, durations, voices):
         track = audio.soundtrack(folder / f"{name}.wav", durations, voices, f"{day}-{name}")
