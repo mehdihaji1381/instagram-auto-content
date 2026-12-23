@@ -5,19 +5,43 @@
       "title": "۳ قابلیت کلیدی گیتار پرو برای افزایش سرعت نوازندگی",
       "items": {
         "story_1": {
-          "id": "6b2ab6286fe4b730c8e73e18"
+          "id": "6b2ab6286fe4b730c8e73e18",
+          "score": 0.15
         },
         "post": {
           "id": "6b2ab62b325413f17a65dda8"
         },
         "story_2": {
-          "id": "6b2ab62b8172c626b19f73bf"
+          "id": "6b2ab62b8172c626b19f73bf",
+          "score": 0.15
         },
         "story_3": {
-          "id": "6b2ab62cfa9d6c9e04968415"
+          "id": "6b2ab62cfa9d6c9e04968415",
+          "score": 0.15
         },
         "reel": {
           "id": "6b2ab62e325413f17a65e0a0"
+        }
+      }
+    },
+    "2026-12-23": {
+      "topic": "معرفی محصولات فروشگاه",
+      "title": "تمرین ۵ دقیقه‌ای اورجینال نت‌خوانی و تبلچر",
+      "items": {
+        "story_1": {
+          "id": "6b2bb2b8b55a186b85667d15"
+        },
+        "post": {
+          "id": "6b2bb2bb1bf8cb8027aeca5e"
+        },
+        "story_2": {
+          "id": "6b2bb2bc1bf8cb8027aeca60"
+        },
+        "story_3": {
+          "id": "6b2bb2bd94b4108ea4424bc9"
+        },
+        "reel": {
+          "id": "6b2bb2bee6ed7cec2d1246bd"
         }
       }
     }
