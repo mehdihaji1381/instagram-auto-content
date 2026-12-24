@@ -6,21 +6,23 @@
       "items": {
         "story_1": {
           "id": "6b2ab6286fe4b730c8e73e18",
-          "score": 0.15
+          "score": 0.32
         },
         "post": {
-          "id": "6b2ab62b325413f17a65dda8"
+          "id": "6b2ab62b325413f17a65dda8",
+          "score": 6.45
         },
         "story_2": {
           "id": "6b2ab62b8172c626b19f73bf",
-          "score": 0.15
+          "score": 0.29
         },
         "story_3": {
           "id": "6b2ab62cfa9d6c9e04968415",
-          "score": 0.15
+          "score": 0.26
         },
         "reel": {
-          "id": "6b2ab62e325413f17a65e0a0"
+          "id": "6b2ab62e325413f17a65e0a0",
+          "score": 22.43
         }
       }
     },
@@ -29,19 +31,44 @@
       "title": "تمرین ۵ دقیقه‌ای اورجینال نت‌خوانی و تبلچر",
       "items": {
         "story_1": {
-          "id": "6b2bb2b8b55a186b85667d15"
+          "id": "6b2bb2b8b55a186b85667d15",
+          "score": 1.2
         },
         "post": {
-          "id": "6b2bb2bb1bf8cb8027aeca5e"
+          "id": "6b2bb2bb1bf8cb8027aeca5e",
+          "score": 5.37
         },
         "story_2": {
-          "id": "6b2bb2bc1bf8cb8027aeca60"
+          "id": "6b2bb2bc1bf8cb8027aeca60",
+          "score": 0.25
         },
         "story_3": {
-          "id": "6b2bb2bd94b4108ea4424bc9"
+          "id": "6b2bb2bd94b4108ea4424bc9",
+          "score": 0.28
         },
         "reel": {
           "id": "6b2bb2bee6ed7cec2d1246bd"
+        }
+      }
+    },
+    "2026-12-24": {
+      "topic": "چالش نوازندگی",
+      "title": "باور غلط درباره تمرین سرعت گیتار الکتریک",
+      "items": {
+        "story_1": {
+          "id": "6b2d036eb187c1e57cb96830"
+        },
+        "post": {
+          "id": "6b2d03712880381f19524ab9"
+        },
+        "story_2": {
+          "id": "6b2d0372a67e7d5caa8c02ea"
+        },
+        "story_3": {
+          "id": "6b2d0373f4651c6202f41fdc"
+        },
+        "reel": {
+          "id": "6b2d0374f4651c6202f41fe5"
         }
       }
     }
