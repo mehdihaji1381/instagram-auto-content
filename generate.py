@@ -1,5 +1,6 @@
 """Daily: learn from metrics -> 1 Gemini request -> render -> schedule 5 items in Buffer."""
 import json
+import math
 import os
 import random
 import sys
@@ -112,10 +113,11 @@ Return JSON exactly:
 {{"title": "...",
  "post": {{"caption": "... with CTA and max 5 hashtags", "slides": [{{"title": "", "body": "", "image_prompt": ""}}]}},
  "stories": [{{"title": "", "body": "", "image_prompt": ""}}],
- "reel": {{"caption": "...", "slides": [{{"title": "", "body": "", "voice": "", "image_prompt": ""}}]}},
+ "reel": {{"caption": "...", "slides": [{{"title": "", "body": "", "image_prompt": ""}}]}},
  "lesson": "one short lesson for next time"}}
 post.slides: 5 to 6 items (cover first, one CTA last). stories: exactly 3 (hook, value, CTA). reel.slides: 4 items, first is a strong hook.
-reel voice: one natural spoken Persian sentence (max 18 words) per slide; write English terms in Persian letters.
+The reel has no narration, only music and on-screen text: each reel slide title is up to 5 words and body up to 14 words.
+When a slide is a numbered step, start its title with the number and a dot (۱. ...).
 lesson: base it on the Buffer data when there is any.
 Stories cannot have link stickers or polls: never tell the viewer to tap a sticker."""
 
@@ -152,31 +154,41 @@ def render(content, day):
     folder = OUT / day
     folder.mkdir(parents=True, exist_ok=True)
 
-    def make(name, s, size, page=None):
+    def scene(name, s, kind, role, page=None):
+        palette, motif = media.style_for(day, kind)
         bg = art.background(s.get("image_prompt"), folder / f"{name}_bg.jpg", CONFIG["image_style"])
-        return media.card(folder / f"{name}.jpg", s["title"], s["body"], size, page, bg)
+        return {"title": s["title"], "body": s["body"], "palette": palette, "motif": motif,
+                "role": role, "page": page, "bg": bg, "seed": sum(map(ord, name))}
 
-    def video(name, frames, durations, voices):
-        track = audio.soundtrack(folder / f"{name}.wav", durations, voices, f"{day}-{name}")
-        return media.video(frames, durations, track, folder / f"{name}.mp4")
+    def video(name, scenes):
+        seed = f"{day}-{name}"
+        beat = audio.beat(seed)
+        durations = []
+        for s in scenes:  # reading time, rounded up to whole half-bars so cuts land on the beat
+            words = len(f"{s['title']} {s['body']}".split())
+            need = min(8.0, max(3.2, words / 3 + 1.4))
+            durations.append(math.ceil(need / (beat * 2)) * beat * 2)
+        if len(scenes) == 1:
+            durations = [max(durations[0], 7.0)]
+        track = audio.soundtrack(folder / f"{name}.wav", sum(durations), seed)
+        return media.video(scenes, durations, beat, track, folder / f"{name}.mp4")
+
+    def role(i, count):
+        return "cover" if i == 0 else "cta" if i == count - 1 else "body"
 
     files = {}
     for i, s in enumerate(content["stories"], 1):
         name = f"story_{i}"
-        image = make(name, s, (1080, 1920))
-        files[name] = [video(name, [image], [8], [None])] if CONFIG.get("story_music") else [image]
+        sc = scene(name, s, "story", role(i - 1, 3))
+        files[name] = ([video(name, [sc])] if CONFIG.get("story_music")
+                       else [media.card(folder / f"{name}.jpg", sc, (1080, 1920))])
     slides = content["post"]["slides"]
-    files["post"] = [make(f"post_{i}", s, (1080, 1350), (i, len(slides))) for i, s in enumerate(slides, 1)]
-
-    frames, durations, voices = [], [], []
-    for i, s in enumerate(content["reel"]["slides"]):
-        frames.append(make(f"reel_{i}", s, (1080, 1920)))
-        voice = None
-        if CONFIG.get("voiceover") and s.get("voice"):
-            voice = audio.speak(s["voice"], folder / f"voice_{i}.mp3")
-        voices.append(voice)
-        durations.append(4 if voice is None else round(max(3.5, len(voice) / audio.SR + 0.6), 2))
-    files["reel"] = [video("reel", frames, durations, voices)]
+    files["post"] = [media.card(folder / f"post_{i}.jpg",
+                                scene(f"post_{i}", s, "post", role(i - 1, len(slides)), (i, len(slides))),
+                                (1080, 1350)) for i, s in enumerate(slides, 1)]
+    reel = content["reel"]["slides"]
+    files["reel"] = [video("reel", [scene(f"reel_{i}", s, "reel", role(i, len(reel)))
+                                    for i, s in enumerate(reel)])]
     return files
 
 
