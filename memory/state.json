@@ -57,22 +57,23 @@
       "items": {
         "story_1": {
           "id": "6b2d036eb187c1e57cb96830",
-          "score": 0.18
+          "score": 0.23
         },
         "post": {
           "id": "6b2d03712880381f19524ab9",
-          "score": 5.27
+          "score": 6.55
         },
         "story_2": {
           "id": "6b2d0372a67e7d5caa8c02ea",
-          "score": 0.19
+          "score": 0.23
         },
         "story_3": {
           "id": "6b2d0373f4651c6202f41fdc",
-          "score": 0.19
+          "score": 0.23
         },
         "reel": {
-          "id": "6b2d0374f4651c6202f41fe5"
+          "id": "6b2d0374f4651c6202f41fe5",
+          "score": 26.5
         }
       }
     },
@@ -81,19 +82,45 @@
       "title": "چک‌لیست تنظیم سرعت گیتار پرو برای تمرین قطعات سخت",
       "items": {
         "story_1": {
-          "id": "6b2e56fb2b0a871074ca24d4"
+          "id": "6b2e56fb2b0a871074ca24d4",
+          "score": 0.24
         },
         "post": {
-          "id": "6b2e56ff3b7750b7ea86f81b"
+          "id": "6b2e56ff3b7750b7ea86f81b",
+          "score": 1.45
         },
         "story_2": {
-          "id": "6b2e570020526577bb5200cc"
+          "id": "6b2e570020526577bb5200cc",
+          "score": 0.23
         },
         "story_3": {
-          "id": "6b2e57011444d0e1aa44e4d0"
+          "id": "6b2e57011444d0e1aa44e4d0",
+          "score": 0.04
         },
         "reel": {
-          "id": "6b2e5702b153ef714d23be74"
+          "id": "6b2e5702b153ef714d23be74",
+          "score": 9.48
+        }
+      }
+    },
+    "2026-12-28": {
+      "topic": "نت رایگان",
+      "title": "کوییز تشخیص نت در گیتار پرو",
+      "items": {
+        "story_1": {
+          "id": "6b320272da623337d27c9794"
+        },
+        "post": {
+          "id": "6b320274d04507edc8ce0b2a"
+        },
+        "story_2": {
+          "id": "6b320276da623337d27c986f"
+        },
+        "story_3": {
+          "id": "6b320277d04507edc8ce0b2c"
+        },
+        "reel": {
+          "id": "6b320278463a1e3678bfce07"
         }
       }
     }

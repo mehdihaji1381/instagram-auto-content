@@ -1,0 +1,76 @@
+{
+  "title": "کوییز تشخیص نت در گیتار پرو",
+  "post": {
+    "caption": "کجای دسته‌ی گیتار هستی؟ بیا تبلچرت رو تست کنیم! توی این اسلایدها ۳ تا نت روی سیم ۶ برات گذاشتیم. حدس بزن کدوم فرت میشه و توی کامنت برامون بنویس. این تمرین بهت کمک میکنه تبلچرت رو بدون معطلی بخونی.\n\nجواب درست رو نوشتی؟\n\n#گیتار_الکتریک #گیتارپرو #آموزش_گیتار #تبلچر_گیتار #frued",
+    "slides": [
+      {
+        "title": "کوییز تبلچر: کدوم فرت کجاست؟",
+        "body": "آماده‌ای؟ ۳ تا سوال ساده از نت‌های سیم پایین گیتار داریم تا سرعت خوندنت رو بسنجیم.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt sitting on a stool in a small bedroom studio, looking at an electric guitar resting on his lap, medium shot at eye level, warm desk lamp light, calm and focused mood."
+      },
+      {
+        "title": "۱. نت می بم یا همون E",
+        "body": "روی سیم ۶ یا همون ضخیم‌ترین سیم گیتار، فرت صفر یا همون سیمِ باز چه نتی میده؟",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt pressing the thickest string of a black electric guitar with his index finger, close-up shot of hands on the fretboard, warm light, simple bedroom background."
+      },
+      {
+        "title": "۲. فرت پنجم سیم ۶",
+        "body": "اگر فرت پنجم روی سیم ۶ رو بگیری، کدوم نت رو داری؟ راهنمایی: با سیم ۵ باز هم‌صداست.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt playing the fifth fret on the top string of his electric guitar, over the shoulder shot, warm indoor light, clean and simple background."
+      },
+      {
+        "title": "۳. فرت هفتم سیم ۶",
+        "body": "فرت هفتم همین سیم رو توی نرم‌افزار گیتار پرو چطور می‌خونی؟ اسم نت رو بلدی؟",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt pointing his finger at the seventh fret of an electric guitar neck, medium close-up shot, warm desk light, uncluttered room."
+      },
+      {
+        "title": "جوابت رو برای ما کامنت کن",
+        "body": "اسم این ۳تا نت رو برامون بنویس تا بگیم درست حدس زدی یا نه.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt smiling slightly while holding a black electric guitar, medium shot, warm ambient light, simple bedroom background."
+      }
+    ]
+  },
+  "stories": [
+    {
+      "title": "تست سرعت نت‌خوانی",
+      "body": "وقتی تبلچر باز می‌کنی، چقدر طول می‌کشه تا نت‌ها رو روی دسته‌ی گیتار پیدا کنی؟",
+      "image_prompt": "A young Iranian guitarist in a black t-shirt looking thoughtfully at an electric guitar on a guitar stand, medium shot, warm light, simple bedroom background."
+    },
+    {
+      "title": "یک ترفند ساده برای شروع",
+      "body": "با تمرین روی یک سیم در روز، سرعت پیدا کردن نت‌ها دو برابر میشه.",
+      "image_prompt": "A young Iranian guitarist in a black t-shirt holding a guitar pick near the strings of an electric guitar, close-up shot of hands, warm desk light, clean background."
+    },
+    {
+      "title": "امروز این تمرین رو انجام بده",
+      "body": "همین الان گیتار رو بردار و نت‌های سیم ۶ رو از فرت صفر تا هفتم دونه‌دونه بخون.",
+      "image_prompt": "A young Iranian guitarist in a black t-shirt picking a note on his electric guitar, medium shot, warm room light, simple background."
+    }
+  ],
+  "reel": {
+    "caption": "توی خوندن تبلچر کندی؟ این تمرین ساده رو هر روز ۵ دقیقه روی سیم ۶ گیتار الکتریک تکرار کن تا دستت روی فرت‌ها سریع‌تر راه بیفته. این ویدیو رو بفرست برای دوستت که تازه شروع کرده.\n\n#گیتار_الکتریک #تبلچر #آموزش_گیتار #گیتارپرو #frued",
+    "slides": [
+      {
+        "title": "کندی تو خوندن تبلچر؟",
+        "body": "این تمرین ۵ دقیقه‌ای سرعتت رو زیاد می‌کنه.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt holding an electric guitar with a puzzled look, medium shot, warm light, simple bedroom background."
+      },
+      {
+        "title": "فقط روی یک سیم تمرکز کن",
+        "body": "سیم ششم رو انتخاب کن و فرت به فرت جلو برو.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt sliding his finger along the top string of an electric guitar, close-up shot, warm desk light."
+      },
+      {
+        "title": "اسم نت رو با صدا بگو",
+        "body": "هر فرتی رو که می‌گیری، بلند اسم نت رو صدا بزن.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt playing a single note on his electric guitar and speaking, medium shot, warm room light."
+      },
+      {
+        "title": "هر روز ۵ دقیقه",
+        "body": "این کار رو تکرار کن تا توی خوندن تبلچر استاد بشی.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt smiling confidently while holding an electric guitar, medium shot, warm light, simple background."
+      }
+    ]
+  },
+  "lesson": "محتواهای تعاملی مثل کوییز نت‌خوانی که مخاطب را درگیر پاسخ دادن در کامنت می‌کنند، تعامل صفحه را بالا می‌برند؛ پس از سوالات مشخص و ساده استفاده کنید."
+}
