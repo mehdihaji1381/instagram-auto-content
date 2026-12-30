@@ -1,0 +1,72 @@
+{
+  "title": "اشتباه رایج در خواندن تبلچر و راه حل آن",
+  "post": {
+    "caption": "بیشتر گیتاریست‌های تازه‌کار این اشتباه رو توی خوندن تبلچر قطعات راک و متال انجام می‌دن و ریتمشون خراب میشه. توی این پست بررسی کردیم چطور با یه تنظیم ساده توی نرم‌افزار گیتار پرو این مشکل رو حل کنی.\n\nکدوم ریف برات از همه سخت‌تر بوده؟\n\n#گیتار_الکتریک #گیتارپرو #آموزش_گیتار #تبلچر #فروشگاه_فروید",
+    "slides": [
+      {
+        "title": "چرا ریف‌ها رو تمیز نمی‌زنی؟",
+        "body": "یک اشتباه رایج توی خوندن تبلچر که سرعت نوازندگی‌ات رو پایین میاره و راه اصلاح ساده‌اش.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt sits confused on a stool, looking at a laptop screen in a small bedroom studio, medium shot at eye level, warm desk lamp light, calm focused mood"
+      },
+      {
+        "title": "۱. نگاه نکردن به علائم سکوت",
+        "body": "خیلی وقت‌ها نت‌ها رو می‌زنی ولی بینشون رو سکوت نمی‌کنی. این کار باعث میشه ریتم آهنگ کثیف به نظر برسه.",
+        "image_prompt": "A close-up shot of a hand holding a guitar pick near the strings of an electric guitar, blurred background of a bedroom, warm cinematic light, sharp focus"
+      },
+      {
+        "title": "۲. اشتباه در گرفتن کشش نت‌ها",
+        "body": "نت رو زودتر از زمان اصلی‌اش رها می‌کنی. برای درست شدنش باید به خطوط حامل و ارزش زمانی نت‌ها بیشتر دقت کنی.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt pressing a guitar fretboard carefully, a metronome sitting on the wooden desk nearby, medium shot, warm lamp light"
+      },
+      {
+        "title": "۳. استفاده از ابزار درست",
+        "body": "توی نرم‌افزار گیتار پرو، بخش فرید براد رو باز کن و نت‌ها رو با سرعت نصف گوش کن تا کشش دقیقشون دستت بیاد.",
+        "image_prompt": "An electric guitar resting on a guitar stand in a cozy bedroom studio, a laptop next to it showing a blank screen, wide shot, warm ambient light"
+      },
+      {
+        "title": "این ترفند رو امشب تست کن",
+        "body": "قطعه بعدی رو که تمرین می‌کنی، اول سکوت‌هاش رو با متونوم چک کن. اگر این مطلب مفید بود سیو کن.",
+        "image_prompt": "A young Iranian guitarist in a black t-shirt smiling confidently while holding a red electric guitar, bedroom background, medium shot, warm cinematic light"
+      }
+    ]
+  },
+  "stories": [
+    {
+      "title": "توی خوندن تبلچر به مشکل می‌خورید؟",
+      "body": "امروز می‌خواهیم یک اشتباه رایج که خیلی از هنرجوها توی تمرین قطعات راک انجام میدن رو بررسی کنیم.",
+      "image_prompt": "A young Iranian guitarist in a black t-shirt looking at an electric guitar on a stand in a bedroom, medium shot, warm lamp light, simple background"
+    },
+    {
+      "title": "راز تمیز نواختن",
+      "body": "مشکل اصلی اینجاست که به کشش نت‌ها و علائم سکوت توی تبلچر نگاه نمی‌کنیم. سرعت رو کم کنید تا درست بشه.",
+      "image_prompt": "A close-up of a metronome ticking on a wooden desk, a guitar neck blurred in the background, warm natural light"
+    },
+    {
+      "title": "سر بزنید به فروید",
+      "body": "برای دانلود دقیق‌ترین تبلچرهای استاندارد گیتار پرو از سایت frued.ir دیدن کنید.",
+      "image_prompt": "A young Iranian guitarist in a black t-shirt holding a guitar pick and smiling, bedroom studio, medium shot, warm light"
+    }
+  ],
+  "reel": {
+    "caption": "اشتباه رایج در تمرین سرعت گیتار الکتریک رو همین الان اصلاح کن. این ویدیو رو بفرست برای دوست گیتاریستت.\n\n#گیتار_الکتریک #تمرین_گیتار #تبلچر #گیتارپرو #frued",
+    "slides": [
+      {
+        "title": "۱. سرعت رو زیاد نکن",
+        "body": "تمرین با سرعت بالا قبل از یادگیری نت‌ها فایده نداره."
+      },
+      {
+        "title": "۲. نصف کردن تمپو",
+        "body": "سرعت رو توی گیتار پرو نصف کن تا دستت عادت کنه."
+      },
+      {
+        "title": "۳. ریتم بدون غلط",
+        "body": "اول تمیز و بی‌نقص بزن، بعد کم‌کم سرعت رو زیاد کن."
+      },
+      {
+        "title": "سیو کن و تمرین کن",
+        "body": "برای تبلچرهای بیشتر به سایت frued.ir سر بزن."
+      }
+    ]
+  },
+  "lesson": "محتواهای آموزشی گام‌به‌گام با ابزار گیتار پرو و تمرکز روی جزئیات فیزیکی نوازندگی، بیشترین نرخ ذخیره را در میان گیتاریست‌ها دارند."
+}
