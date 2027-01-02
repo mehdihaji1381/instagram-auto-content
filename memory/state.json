@@ -165,7 +165,7 @@
         },
         "post": {
           "id": "6b34f34b1ce30ac4b7dedaff",
-          "score": 7.31
+          "score": 7.35
         },
         "story_2": {
           "id": "6b34f34c98eccc947caed823",
@@ -191,7 +191,7 @@
         },
         "post": {
           "id": "6b358f460ddb17bb3e1f88df",
-          "score": 6.18
+          "score": 6.31
         },
         "story_2": {
           "id": "6b358f47bb0f54f22d8f2ecc",
@@ -203,7 +203,7 @@
         },
         "reel": {
           "id": "6b358f4c897ea29066c3a82a",
-          "score": 11.89
+          "score": 11.97
         }
       }
     },
@@ -212,19 +212,45 @@
       "title": "باور غلط درباره هم‌نوازی با صدای نرم‌افزار گیتار پرو",
       "items": {
         "story_1": {
-          "id": "6b37a23a57624d7ef7bc7a75"
+          "id": "6b37a23a57624d7ef7bc7a75",
+          "score": 0.27
         },
         "post": {
-          "id": "6b37a23e57624d7ef7bc7b95"
+          "id": "6b37a23e57624d7ef7bc7b95",
+          "score": 2.27
         },
         "story_2": {
-          "id": "6b37a2405871fb99d5689826"
+          "id": "6b37a2405871fb99d5689826",
+          "score": 0.23
         },
         "story_3": {
-          "id": "6b37a241392b2fb2d3afb87a"
+          "id": "6b37a241392b2fb2d3afb87a",
+          "score": 0.21
         },
         "reel": {
-          "id": "6b37a2437dc5efb27337b95c"
+          "id": "6b37a2437dc5efb27337b95c",
+          "score": 3.46
+        }
+      }
+    },
+    "2027-01-02": {
+      "topic": "نت رایگان",
+      "title": "چک‌لیست تشخیص تبلچر رایگان استاندارد",
+      "items": {
+        "story_1": {
+          "id": "6b38e1226f411e80c70556fd"
+        },
+        "post": {
+          "id": "6b38e1264ded4d9c917c8156"
+        },
+        "story_2": {
+          "id": "6b38e1284ded4d9c917c82f4"
+        },
+        "story_3": {
+          "id": "6b38e1296f411e80c7056023"
+        },
+        "reel": {
+          "id": "6b38e12a4ded4d9c917c8434"
         }
       }
     }
